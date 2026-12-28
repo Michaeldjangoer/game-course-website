@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Courses | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Browse self-paced, project-based Unreal Engine courses from {{ SITE_NAME }}.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/courses.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="catalog-hero" aria-labelledby="catalog-title">
+    <div class="container">
+        <h1 id="catalog-title">Courses built around making games.</h1>
+        <p class="catalog-hero__lead">Self-paced Unreal Engine courses that take you from the basics to playable projects. Pick a level that fits where you are.</p>
+        {% if courses %}
+        <p class="catalog-hero__count">{{ courses|length }} course{{ courses|length|pluralize }} available</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="catalog" aria-label="Course catalog">
+    <div class="container">
+        {% if courses %}
+        <div class="course-grid">
+            {% for course in courses %}
+                {% include "courses/_course_card.html" %}
+            {% endfor %}
+        </div>
+        {% else %}
+            {% include "courses/_empty_courses.html" %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

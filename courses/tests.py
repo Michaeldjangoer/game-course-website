@@ -13,6 +13,7 @@ from django.urls import reverse
 from PIL import Image
 
 from .models import Course, Instructor
+from .templatetags.course_tags import price_display
 
 
 def make_image_upload(filename="cover.png"):
@@ -79,6 +80,14 @@ class CourseModelTests(TestCase):
         course = self.create_course()
 
         self.assertEqual(course.slug, "unreal-engine-5-fundamentals")
+
+    def test_get_absolute_url_points_to_course_detail(self):
+        course = self.create_course()
+
+        self.assertEqual(
+            course.get_absolute_url(),
+            f"/courses/{course.slug}/",
+        )
 
     def test_duplicate_titles_receive_unique_slugs(self):
         first = self.create_course(title="Lighting Masterclass")
@@ -249,3 +258,113 @@ class CourseAdminTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("admin:login"), response.url)
+
+
+class PriceDisplayFilterTests(TestCase):
+    def test_zero_price_is_free(self):
+        self.assertEqual(price_display(Decimal("0.00")), "Free")
+
+    def test_whole_dollar_price_omits_cents(self):
+        self.assertEqual(price_display(Decimal("49.00")), "$49")
+
+    def test_price_with_cents_keeps_two_decimals(self):
+        self.assertEqual(price_display(Decimal("49.50")), "$49.50")
+
+    def test_large_price_includes_thousands_separator(self):
+        self.assertEqual(price_display(Decimal("1299.99")), "$1,299.99")
+
+
+class CourseCatalogViewTests(TestCase):
+    def setUp(self):
+        self.instructor = Instructor.objects.create(
+            name="Alex Morgan",
+            role="Senior Unreal Engine Developer",
+            bio="Alex has spent a decade building environments and gameplay systems.",
+        )
+        self.published = Course.objects.create(
+            title="Unreal Engine 5 Fundamentals",
+            instructor=self.instructor,
+            short_description="Learn the core Unreal Engine 5 workflow.",
+            description="First paragraph of the course description.\n\nSecond paragraph.",
+            price=Decimal("49.99"),
+            level=Course.Level.BEGINNER,
+            status=Course.Status.PUBLISHED,
+        )
+        self.draft = Course.objects.create(
+            title="Draft Lighting Course",
+            instructor=self.instructor,
+            short_description="A course that is still being prepared.",
+            description="Not ready for visitors yet.",
+            price=Decimal("79.00"),
+            level=Course.Level.INTERMEDIATE,
+        )
+
+    def test_course_list_shows_only_published_courses(self):
+        response = self.client.get(reverse("courses:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "courses/course_list.html")
+        self.assertContains(response, self.published.title)
+        self.assertContains(response, self.published.get_absolute_url())
+        self.assertNotContains(response, self.draft.title)
+        self.assertContains(response, "1 course available")
+
+    def test_course_list_shows_empty_state_when_no_courses_are_published(self):
+        self.published.delete()
+
+        response = self.client.get(reverse("courses:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "New courses are on their way")
+        self.assertNotContains(response, self.draft.title)
+
+    def test_published_course_detail_renders(self):
+        response = self.client.get(self.published.get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "courses/course_detail.html")
+        self.assertContains(response, self.published.title)
+        self.assertContains(response, self.published.short_description)
+        self.assertContains(response, "First paragraph of the course description.")
+        self.assertContains(response, self.instructor.name)
+        self.assertContains(response, self.instructor.role)
+        self.assertContains(response, "$49.99")
+        self.assertContains(response, "Enrollment opens soon")
+        self.assertContains(response, "course-cover--fallback")
+        self.assertNotContains(response, "More courses")
+
+    def test_draft_course_detail_returns_404(self):
+        response = self.client.get(self.draft.get_absolute_url())
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_unknown_course_detail_returns_404(self):
+        response = self.client.get(reverse("courses:detail", args=["not-a-course"]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_shows_related_published_courses(self):
+        related = Course.objects.create(
+            title="Lighting and Atmosphere in Unreal Engine",
+            instructor=self.instructor,
+            short_description="Build cinematic lighting for your game worlds.",
+            description="Related course description.",
+            price=Decimal("69.00"),
+            level=Course.Level.INTERMEDIATE,
+            status=Course.Status.PUBLISHED,
+        )
+
+        response = self.client.get(self.published.get_absolute_url())
+
+        self.assertContains(response, "More courses")
+        self.assertContains(response, related.title)
+        self.assertContains(response, related.get_absolute_url())
+        self.assertNotContains(response, self.draft.title)
+
+    def test_free_course_shows_free_price(self):
+        self.published.price = Decimal("0.00")
+        self.published.save()
+
+        response = self.client.get(self.published.get_absolute_url())
+
+        self.assertContains(response, "Free")

@@ -1,0 +1,14 @@
+{% if course.cover_image %}
+<img class="course-cover" src="{{ course.cover_image.url }}" alt="Cover for {{ course.title }}" loading="{{ cover_loading|default:'lazy' }}" decoding="async" width="1280" height="720">
+{% else %}
+<div class="course-cover course-cover--fallback" aria-hidden="true">
+    <svg class="course-cover__art" viewBox="0 0 320 240" focusable="false">
+        <path d="M218 104 298 144 218 184 138 144Z" fill="#0F3E37" stroke="#6C9B8D" stroke-width="2"/>
+        <path d="M218 82 286 116 218 150 150 116Z" fill="#154A41" stroke="#7BA898" stroke-width="2"/>
+        <path d="M218 52 250 68 218 84 186 68Z" fill="#FFB38A"/>
+        <path d="M186 68 218 84 218 120 186 104Z" fill="#F07845"/>
+        <path d="M250 68 218 84 218 120 250 104Z" fill="#C6491F"/>
+    </svg>
+    <span class="course-cover__brand">{{ SITE_NAME }}</span>
+</div>
+{% endif %}

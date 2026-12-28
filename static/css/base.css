@@ -437,6 +437,44 @@ p {
   line-height: 1.6;
 }
 
+/* 404 page
+   -------------------------------------------------------------------------- */
+
+.not-found {
+  display: flex;
+  align-items: center;
+}
+
+.not-found__inner {
+  max-width: 44rem;
+}
+
+.not-found__code {
+  margin-bottom: 0.65rem;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.not-found__text {
+  max-width: 48ch;
+  margin-top: 1.1rem;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 1.9rem;
+}
+
 /* Motion preferences
    -------------------------------------------------------------------------- */
 
