@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Phase 1 (Foundation) is complete. The Django project runs locally; the course catalog and public site are next.
+> **Status:** Phase 2 (Course Catalog) is complete. Course and instructor management is available in the Django admin; the public website is next.
 
 ## Goal
 
@@ -98,13 +98,26 @@ Create a trustworthy, responsive course sales platform with a simple purchase-fr
    python manage.py test
    ```
 
+### Managing the Catalog
+
+Instructors and courses are managed at `http://127.0.0.1:8000/admin/`.
+
+1. Apply migrations (`python manage.py migrate`) and create an admin account (`python manage.py createsuperuser`) if you have not done so already.
+2. Under **Instructors**, add each instructor with a name, role, optional bio, and optional avatar.
+3. Under **Courses**, add a course:
+   - Enter a title and leave the slug blank to generate a unique one automatically.
+   - Pick an instructor, write a short description and full description.
+   - Upload an optional 16:9 cover image, set the price in USD, and choose a level.
+   - Leave the status as **Draft** while preparing the course, or set it to **Published** to make it available to the public catalog.
+4. On the course list you can change status directly in the table or use the **Publish selected courses** / **Move selected courses back to draft** actions for multiple courses at once.
+
 ### Project Structure
 
 ```text
 config/      Django project settings and root URL configuration
 core/        Shared pages and the health-check endpoint
 accounts/    Custom user model and authentication (expanded in Phase 4)
-courses/     Course catalog (implemented in Phase 2)
+courses/     Instructor and course catalog models, admin, and tests
 learning/    Enrollment and protected lesson delivery (implemented in Phases 4-5)
 ```
 
@@ -112,7 +125,7 @@ learning/    Enrollment and protected lesson delivery (implemented in Phases 4-5
 
 - [x] **Phase 0 — Planning:** Capture requirements, roadmap, and repository setup
 - [x] **Phase 1 — Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
-- [ ] **Phase 2 — Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
+- [x] **Phase 2 — Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
 - [ ] **Phase 3 — Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
 - [ ] **Phase 4 — Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
 - [ ] **Phase 5 — Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
