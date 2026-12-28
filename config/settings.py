@@ -78,6 +78,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.site",
             ],
         },
     },
@@ -130,10 +131,19 @@ USE_TZ = True
 # Static and media files
 
 STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Site identity
+
+SITE_NAME = "Levelcraft"
+SITE_DESCRIPTION = (
+    "Project-based Unreal Engine courses for game developers who learn by building."
+)
 
 
 # Default primary key field type
