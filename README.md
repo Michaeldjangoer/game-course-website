@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Planning stage. This repository currently contains the project roadmap only; application code will be added step by step.
+> **Status:** Phase 1 (Foundation) is complete. The Django project runs locally; the course catalog and public site are next.
 
 ## Goal
 
@@ -48,10 +48,70 @@ Create a trustworthy, responsive course sales platform with a simple purchase-fr
 - Modular Django apps
 - `requirements.txt`, `README.md`, and `.gitignore`
 
+## Getting Started
+
+**Requirements:** Python 3.10 or newer.
+
+1. Create and activate a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
+
+   macOS / Linux:
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+3. Optionally create a local `.env` from `.env.example` and adjust the values. Local development works without a `.env` file; `DJANGO_DEBUG` defaults to `true` and a development-only secret key is used.
+
+4. Apply database migrations:
+
+   ```bash
+   python manage.py migrate
+   ```
+
+5. Start the development server:
+
+   ```bash
+   python manage.py runserver
+   ```
+
+   Visit `http://127.0.0.1:8000/` for the temporary landing page, `http://127.0.0.1:8000/healthz/` for the health check, or `http://127.0.0.1:8000/admin/` for the Django admin. Create an admin account with `python manage.py createsuperuser`.
+
+6. Run the test suite:
+
+   ```bash
+   python manage.py test
+   ```
+
+### Project Structure
+
+```text
+config/      Django project settings and root URL configuration
+core/        Shared pages and the health-check endpoint
+accounts/    Custom user model and authentication (expanded in Phase 4)
+courses/     Course catalog (implemented in Phase 2)
+learning/    Enrollment and protected lesson delivery (implemented in Phases 4-5)
+```
+
 ## Roadmap
 
 - [x] **Phase 0 — Planning:** Capture requirements, roadmap, and repository setup
-- [ ] **Phase 1 — Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
+- [x] **Phase 1 — Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
 - [ ] **Phase 2 — Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
 - [ ] **Phase 3 — Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
 - [ ] **Phase 4 — Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
