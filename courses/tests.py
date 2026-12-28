@@ -3,11 +3,13 @@ from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
+from django.urls import reverse
 from PIL import Image
 
 from .models import Course, Instructor
@@ -160,3 +162,90 @@ class CourseModelTests(TestCase):
             self.instructor.delete()
 
         self.assertTrue(Instructor.objects.filter(pk=self.instructor.pk).exists())
+
+
+class CourseAdminTests(TestCase):
+    def setUp(self):
+        self.admin_user = get_user_model().objects.create_superuser(
+            username="siteadmin",
+            email="admin@example.com",
+            password="admin-test-password-123",
+        )
+        self.client.force_login(self.admin_user)
+        self.instructor = Instructor.objects.create(
+            name="Alex Morgan",
+            role="Senior Unreal Engine Developer",
+        )
+        self.course = Course.objects.create(
+            title="Unreal Engine 5 Fundamentals",
+            instructor=self.instructor,
+            short_description="Learn the core Unreal Engine 5 workflow.",
+            description="A complete, practical introduction to Unreal Engine 5.",
+            price=Decimal("49.99"),
+            level=Course.Level.BEGINNER,
+        )
+
+    def test_course_changelist_loads(self):
+        response = self.client.get(reverse("admin:courses_course_changelist"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.course.title)
+        self.assertContains(response, "Publish selected courses")
+
+    def test_course_add_page_loads(self):
+        response = self.client.get(reverse("admin:courses_course_add"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Course details")
+
+    def test_course_change_page_loads(self):
+        response = self.client.get(
+            reverse("admin:courses_course_change", args=[self.course.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.course.title)
+        self.assertContains(response, "No cover image uploaded.")
+
+    def test_publish_action_publishes_selected_courses(self):
+        response = self.client.post(
+            reverse("admin:courses_course_changelist"),
+            {
+                "action": "publish_courses",
+                "_selected_action": [self.course.pk],
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.status, Course.Status.PUBLISHED)
+
+    def test_unpublish_action_moves_selected_courses_to_draft(self):
+        self.course.status = Course.Status.PUBLISHED
+        self.course.save()
+
+        response = self.client.post(
+            reverse("admin:courses_course_changelist"),
+            {
+                "action": "unpublish_courses",
+                "_selected_action": [self.course.pk],
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.status, Course.Status.DRAFT)
+
+    def test_instructor_changelist_loads(self):
+        response = self.client.get(reverse("admin:courses_instructor_changelist"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.instructor.name)
+
+    def test_course_changelist_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("admin:courses_course_changelist"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("admin:login"), response.url)
