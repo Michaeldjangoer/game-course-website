@@ -1,3 +1,162 @@
-from django.test import TestCase
+import tempfile
+from decimal import Decimal
+from io import BytesIO
+from pathlib import Path
 
-# Create your tests here.
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
+from django.test import TestCase
+from PIL import Image
+
+from .models import Course, Instructor
+
+
+def make_image_upload(filename="cover.png"):
+    buffer = BytesIO()
+    Image.new("RGB", (32, 18), color=(20, 30, 40)).save(
+        buffer, format="PNG" if filename.lower().endswith(".png") else "JPEG"
+    )
+    content_type = "image/png" if filename.lower().endswith(".png") else "image/jpeg"
+    return SimpleUploadedFile(filename, buffer.getvalue(), content_type=content_type)
+
+
+class InstructorModelTests(TestCase):
+    def test_str_returns_name(self):
+        instructor = Instructor.objects.create(
+            name="Alex Morgan",
+            role="Senior Unreal Engine Developer",
+        )
+
+        self.assertEqual(str(instructor), "Alex Morgan")
+
+    def test_avatar_is_saved_under_instructors_directory(self):
+        with tempfile.TemporaryDirectory() as media_root, self.settings(
+            MEDIA_ROOT=media_root
+        ):
+            instructor = Instructor.objects.create(
+                name="Jamie Rivera",
+                role="Technical Artist",
+                avatar=make_image_upload("Portrait Photo.PNG"),
+            )
+
+            stored_name = instructor.avatar.name
+
+            self.assertTrue(stored_name.startswith("instructors/avatars/"))
+            self.assertTrue(stored_name.endswith(".png"))
+            self.assertNotIn("Portrait Photo", stored_name)
+            self.assertTrue((Path(media_root) / stored_name).exists())
+
+
+class CourseModelTests(TestCase):
+    def setUp(self):
+        self.instructor = Instructor.objects.create(
+            name="Alex Morgan",
+            role="Senior Unreal Engine Developer",
+        )
+
+    def create_course(self, **overrides):
+        defaults = {
+            "title": "Unreal Engine 5 Fundamentals",
+            "instructor": self.instructor,
+            "short_description": "Learn the core Unreal Engine 5 workflow.",
+            "description": "A complete, practical introduction to Unreal Engine 5.",
+            "price": Decimal("49.99"),
+            "level": Course.Level.BEGINNER,
+        }
+        defaults.update(overrides)
+        return Course.objects.create(**defaults)
+
+    def test_str_returns_title(self):
+        course = self.create_course()
+
+        self.assertEqual(str(course), "Unreal Engine 5 Fundamentals")
+
+    def test_slug_is_generated_from_title(self):
+        course = self.create_course()
+
+        self.assertEqual(course.slug, "unreal-engine-5-fundamentals")
+
+    def test_duplicate_titles_receive_unique_slugs(self):
+        first = self.create_course(title="Lighting Masterclass")
+        second = self.create_course(title="Lighting Masterclass")
+        third = self.create_course(title="Lighting Masterclass")
+
+        self.assertEqual(first.slug, "lighting-masterclass")
+        self.assertEqual(second.slug, "lighting-masterclass-2")
+        self.assertEqual(third.slug, "lighting-masterclass-3")
+
+    def test_existing_slug_is_preserved_when_title_changes(self):
+        course = self.create_course(slug="custom-ue5-slug")
+
+        course.title = "A New Course Title"
+        course.save()
+        course.refresh_from_db()
+
+        self.assertEqual(course.slug, "custom-ue5-slug")
+
+    def test_title_without_slug_characters_uses_fallback_slug(self):
+        first = self.create_course(title="!!!")
+        second = self.create_course(title="???")
+
+        self.assertEqual(first.slug, "course")
+        self.assertEqual(second.slug, "course-2")
+
+    def test_new_course_defaults_to_draft(self):
+        course = self.create_course()
+
+        self.assertEqual(course.status, Course.Status.DRAFT)
+        self.assertFalse(course.is_published)
+
+    def test_published_queryset_returns_only_published_courses(self):
+        self.create_course(title="Draft Course")
+        published = self.create_course(
+            title="Published Course",
+            status=Course.Status.PUBLISHED,
+        )
+
+        self.assertEqual(list(Course.objects.published()), [published])
+        self.assertTrue(published.is_published)
+
+    def test_zero_price_is_valid(self):
+        course = self.create_course(price=Decimal("0.00"))
+
+        course.full_clean()
+
+    def test_negative_price_is_rejected_by_validation(self):
+        course = self.create_course()
+        course.price = Decimal("-0.01")
+
+        with self.assertRaises(ValidationError) as context:
+            course.full_clean()
+
+        self.assertIn("price", context.exception.message_dict)
+
+    def test_negative_price_is_rejected_by_database_constraint(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                self.create_course(title="Invalid Price", price=Decimal("-1.00"))
+
+    def test_cover_image_is_saved_under_courses_directory(self):
+        with tempfile.TemporaryDirectory() as media_root, self.settings(
+            MEDIA_ROOT=media_root
+        ):
+            course = self.create_course(
+                cover_image=make_image_upload("My Course Cover.PNG")
+            )
+
+            stored_name = course.cover_image.name
+
+            self.assertTrue(stored_name.startswith("courses/covers/"))
+            self.assertTrue(stored_name.endswith(".png"))
+            self.assertNotIn("My Course Cover", stored_name)
+            self.assertTrue((Path(media_root) / stored_name).exists())
+
+    def test_instructor_cannot_be_deleted_while_courses_exist(self):
+        self.create_course()
+
+        with self.assertRaises(ProtectedError):
+            self.instructor.delete()
+
+        self.assertTrue(Instructor.objects.filter(pk=self.instructor.pk).exists())
