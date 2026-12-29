@@ -64,6 +64,28 @@
 
             <aside class="course-detail__aside" aria-labelledby="enroll-title">
                 <div class="enroll-card">
+                    {% if is_enrolled %}
+                    <h2 class="enroll-card__title" id="enroll-title">You're enrolled</h2>
+                    <p class="enroll-card__price">{{ course.price|price_display }}</p>
+
+                    <dl class="enroll-card__facts">
+                        <div>
+                            <dt>Level</dt>
+                            <dd>{{ course.get_level_display }}</dd>
+                        </div>
+                        <div>
+                            <dt>Instructor</dt>
+                            <dd>{{ course.instructor.name }}</dd>
+                        </div>
+                        <div>
+                            <dt>Format</dt>
+                            <dd>Self-paced, project-based</dd>
+                        </div>
+                    </dl>
+
+                    <a class="button button--light button--block enroll-card__button" href="{% url 'learning:my_courses' %}">Go to My Courses</a>
+                    <p class="enroll-card__note">This course is saved in your library. Head to My Courses to open it whenever you like.</p>
+                    {% else %}
                     <h2 class="enroll-card__title" id="enroll-title">Enroll in this course</h2>
                     <p class="enroll-card__price">{{ course.price|price_display }}</p>
 
@@ -82,8 +104,17 @@
                         </div>
                     </dl>
 
-                    <button class="button button--accent button--block enroll-card__button" type="button" disabled>Enrollment opens soon</button>
-                    <p class="enroll-card__note">Student accounts are opening soon. Once they do, enrollment will be available right here.</p>
+                    {% if user.is_authenticated %}
+                    <form class="enroll-card__form" method="post" action="{% url 'learning:enroll' course.slug %}">
+                        {% csrf_token %}
+                        <button class="button button--accent button--block enroll-card__button" type="submit">Enroll in this course</button>
+                    </form>
+                    <p class="enroll-card__note">Once you enroll, this course is saved in My Courses so you can pick it up anytime.</p>
+                    {% else %}
+                    <a class="button button--accent button--block enroll-card__button" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in to enroll</a>
+                    <p class="enroll-card__note">New to {{ SITE_NAME }}? <a class="enroll-card__link" href="{% url 'accounts:register' %}?next={{ request.path|urlencode }}">Create an account</a> to enroll in this course.</p>
+                    {% endif %}
+                    {% endif %}
                 </div>
             </aside>
         </div>

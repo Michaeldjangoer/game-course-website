@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create an account | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Create a free {{ SITE_NAME }} account to enroll in project-based Unreal Engine courses.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth" aria-labelledby="auth-title">
+    <div class="container auth__inner">
+        <div class="auth__aside">
+            <p class="auth__headline">Learn Unreal Engine by making games.</p>
+            <p class="auth__copy">Create an account to enroll in project-based courses and keep them in your library.</p>
+            <ul class="auth__points">
+                <li>Enroll in any published course</li>
+                <li>Watch lessons right in your browser</li>
+                <li>Come back to a course whenever you like</li>
+            </ul>
+        </div>
+
+        <div class="auth__panel">
+            <h1 id="auth-title">Create your account</h1>
+            <p class="auth__lead">It takes a minute. You only need a username, email, and password.</p>
+
+            <form class="auth-form" method="post" action="{% url 'accounts:register' %}">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+
+                {% include "accounts/_field.html" with field=form.username %}
+                {% include "accounts/_field.html" with field=form.email %}
+                {% include "accounts/_field.html" with field=form.password1 %}
+                {% include "accounts/_field.html" with field=form.password2 %}
+
+                <button class="button button--accent button--block auth-form__submit" type="submit">Create account</button>
+            </form>
+
+            <p class="auth__switch">Already have an account? <a class="text-link" href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

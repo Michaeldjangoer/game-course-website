@@ -1,0 +1,18 @@
+<article class="course-card enrolled-card">
+    <div class="course-card__media">
+        {% include "courses/_course_cover.html" with course=enrollment.course %}
+        <span class="level-badge">{{ enrollment.course.get_level_display }}</span>
+    </div>
+
+    <div class="course-card__body">
+        <p class="enrolled-card__status">Enrolled {{ enrollment.enrolled_at|date:"M j, Y" }}</p>
+        <h3 class="course-card__title">
+            <a class="course-card__link" href="{{ enrollment.course.get_absolute_url }}">{{ enrollment.course.title }}</a>
+        </h3>
+        <p class="course-card__summary">{{ enrollment.course.short_description }}</p>
+        <div class="course-card__meta">
+            <span class="course-card__instructor">{{ enrollment.course.instructor.name }}</span>
+            <a class="enrolled-card__action" href="{{ enrollment.course.get_absolute_url }}">Open course</a>
+        </div>
+    </div>
+</article>

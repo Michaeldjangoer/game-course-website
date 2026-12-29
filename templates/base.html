@@ -30,13 +30,34 @@
                 <a href="{% url 'courses:list' %}"{% if request.resolver_match.namespace == "courses" %} class="is-active" aria-current="true"{% endif %}>Courses</a>
                 <a href="{% url 'core:home' %}#method">How it works</a>
                 <a href="{% url 'core:home' %}#faq">FAQ</a>
+                {% if user.is_authenticated %}
+                <a class="site-nav__auth{% if request.resolver_match.namespace == 'learning' %} is-active{% endif %}" href="{% url 'learning:my_courses' %}"{% if request.resolver_match.namespace == "learning" %} aria-current="true"{% endif %}>My Courses</a>
+                {% endif %}
             </nav>
 
-            <a class="button button--primary button--small site-header__cta" href="{% url 'courses:list' %}">Browse courses</a>
+            <div class="site-actions">
+                {% if user.is_authenticated %}
+                <a class="site-actions__link site-actions__link--library{% if request.resolver_match.namespace == 'learning' %} is-active{% endif %}" href="{% url 'learning:my_courses' %}"{% if request.resolver_match.namespace == "learning" %} aria-current="true"{% endif %}>My Courses</a>
+                <form class="site-actions__form" method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="button button--outline button--small" type="submit">Sign out</button>
+                </form>
+                {% else %}
+                <a class="site-actions__link" href="{% url 'accounts:login' %}">Sign in</a>
+                <a class="button button--primary button--small site-actions__register" href="{% url 'accounts:register' %}">Create account</a>
+                {% endif %}
+            </div>
         </div>
     </header>
 
     <main id="main-content">
+        {% if messages %}
+        <div class="container flash-region" role="status" aria-live="polite">
+            {% for message in messages %}
+            <p class="flash flash--{{ message.level_tag }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
@@ -57,6 +78,9 @@
 
                 <nav class="site-footer__nav" aria-label="Footer">
                     <a href="{% url 'courses:list' %}">Courses</a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'learning:my_courses' %}">My Courses</a>
+                    {% endif %}
                     <a href="{% url 'core:home' %}#method">How it works</a>
                     <a href="{% url 'core:home' %}#faq">FAQ</a>
                 </nav>

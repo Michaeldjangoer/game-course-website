@@ -329,9 +329,11 @@ class CourseCatalogViewTests(TestCase):
         self.assertContains(response, self.instructor.name)
         self.assertContains(response, self.instructor.role)
         self.assertContains(response, "$49.99")
-        self.assertContains(response, "Enrollment opens soon")
+        self.assertContains(response, "Sign in to enroll")
+        self.assertContains(response, "Create an account")
         self.assertContains(response, "course-cover--fallback")
         self.assertNotContains(response, "More courses")
+        self.assertNotContains(response, f'action="{reverse("learning:enroll", args=[self.published.slug])}"')
 
     def test_draft_course_detail_returns_404(self):
         response = self.client.get(self.draft.get_absolute_url())

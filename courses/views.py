@@ -20,11 +20,16 @@ def course_detail(request, slug):
         .select_related("instructor")
         .exclude(pk=course.pk)[:3]
     )
+    is_enrolled = (
+        request.user.is_authenticated
+        and course.enrollments.filter(user=request.user).exists()
+    )
     return render(
         request,
         "courses/course_detail.html",
         {
             "course": course,
             "related_courses": related_courses,
+            "is_enrolled": is_enrolled,
         },
     )

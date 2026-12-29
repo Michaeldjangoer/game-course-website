@@ -76,9 +76,10 @@ class HomePageTests(TestCase):
         self.assertContains(response, "New courses are on their way")
         self.assertNotContains(response, "View all courses")
 
-    def test_home_page_has_no_dead_account_links(self):
+    def test_home_page_has_no_dead_links(self):
         response = self.client.get(reverse("core:home"))
 
         self.assertNotContains(response, 'href="#"')
-        self.assertNotContains(response, "/accounts/login/")
-        self.assertNotContains(response, "/accounts/register/")
+        self.assertContains(response, f'href="{reverse("accounts:login")}"')
+        self.assertContains(response, f'href="{reverse("accounts:register")}"')
+        self.assertNotContains(response, "Enrollment opens soon")

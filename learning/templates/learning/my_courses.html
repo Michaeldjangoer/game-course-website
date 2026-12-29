@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Courses | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}The {{ SITE_NAME }} courses you are enrolled in.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/courses.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="library-hero" aria-labelledby="library-title">
+    <div class="container">
+        <h1 id="library-title">My Courses</h1>
+        <p class="library-hero__lead">The courses you are enrolled in, ready whenever you want to pick them up.</p>
+        {% if enrollments %}
+        <p class="library-hero__count">{{ enrollments|length }} course{{ enrollments|length|pluralize }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="library" aria-label="Enrolled courses">
+    <div class="container">
+        {% if enrollments %}
+        <div class="course-grid">
+            {% for enrollment in enrollments %}
+                {% include "learning/_enrolled_course_card.html" %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-catalog">
+            <svg class="empty-catalog__art" viewBox="0 0 160 140" aria-hidden="true" focusable="false">
+                <path d="M80 22 140 52 80 82 20 52Z" fill="#FFFFFF" stroke="#9DB8AA" stroke-width="2" stroke-dasharray="5 5"/>
+                <path d="M20 52 80 82v42l-60-30Z" fill="#DCE7DF" stroke="#9DB8AA" stroke-width="2"/>
+                <path d="M140 52 80 82v42l60-30Z" fill="#C9D9CF" stroke="#9DB8AA" stroke-width="2"/>
+                <path d="M80 30 112 46 80 62 48 46Z" fill="#F07845"/>
+                <path d="M48 46 80 62v26l-32-16Z" fill="#F07845"/>
+                <path d="M112 46 80 62v26l32-16Z" fill="#C6491F"/>
+            </svg>
+            <div class="empty-catalog__copy">
+                <h3>Your library is empty for now</h3>
+                <p>Browse the catalog and enroll in a course. It will appear here so you can come back to it anytime.</p>
+                <p class="library-empty__action"><a class="button button--primary" href="{% url 'courses:list' %}">Browse courses</a></p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

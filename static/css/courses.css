@@ -492,8 +492,6 @@
 
 .enroll-card__button {
   margin-top: 1.5rem;
-  background: #a64624;
-  color: #ffffff;
 }
 
 .enroll-card__note {
@@ -501,6 +499,22 @@
   color: var(--on-dark-muted);
   font-size: 0.82rem;
   line-height: 1.55;
+}
+
+.enroll-card__form {
+  margin: 0;
+}
+
+.enroll-card__link {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
+.enroll-card__link:hover {
+  color: var(--gold);
 }
 
 /* Related courses */
