@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Phase 4 (Accounts and Enrollment) is complete. The public site is live locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages, and a custom 404 page. Learners can register, sign in, enroll in published courses, and manage them from **My Courses**. Protected video lessons arrive in Phase 5.
+> **Status:** Phase 5 (Protected Lessons) is complete. The public site runs locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages with curricula, and a custom 404 page. Learners can register, sign in, enroll in published courses, and watch published lessons in a browser player that streams video only to enrolled accounts. Admin polish and demo content arrive in Phase 6.
 
 ## Goal
 
@@ -110,6 +110,11 @@ Instructors and courses are managed at `http://127.0.0.1:8000/admin/`.
    - Upload an optional 16:9 cover image, set the price in USD, and choose a level.
    - Leave the status as **Draft** while preparing the course, or set it to **Published** to make it available to the public catalog.
 4. On the course list you can change status directly in the table or use the **Publish selected courses** / **Move selected courses back to draft** actions for multiple courses at once.
+5. Under **Lessons**, add the videos for a course:
+   - Pick the course, enter a title (the slug is suggested from the title and can be edited), and optionally add a one-line summary and longer lesson notes.
+   - Set the position so lessons appear in the order you want, and enter the video length in seconds for display in the curriculum.
+   - Upload an MP4, M4V, WebM, or MOV file. MP4 (H.264) or WebM play in every current browser. Files are saved with a random name under `private_media/`, which is not served as a public URL and is ignored by git.
+   - Leave **Published** unchecked while a lesson is still being prepared. The lesson list lets you edit position and published state inline, and offers **Publish selected lessons** / **Move selected lessons back to draft** actions.
 
 ### Public Website
 
@@ -119,20 +124,21 @@ The public site uses the working brand name **Levelcraft**, configured through `
 | --- | --- |
 | `/` | Homepage: hero, how courses work, up to six recently published courses, FAQ, and a closing call to action |
 | `/courses/` | Full catalog of published courses, with an empty state when nothing is published yet |
-| `/courses/<slug>/` | Course detail page with breadcrumb, cover, description, instructor, enrollment panel, and related courses |
+| `/courses/<slug>/` | Course detail page with breadcrumb, cover, description, curriculum, instructor, enrollment panel, and related courses |
 | Any unpublished or unknown course URL | Custom 404 page |
 
 Behavior worth knowing:
 
 - Only courses with status **Published** appear on the homepage, catalog, detail pages, and related-course lists. Draft courses return a 404 on their detail URL.
 - Courses without an uploaded cover image use a branded inline SVG fallback cover instead of a broken image.
-- The enrollment panel on a course detail page adapts to the visitor: signed-out visitors see **Sign in to enroll** and a link to create an account, signed-in learners see the enrollment button, and enrolled learners see their enrolled state and a link to **My Courses**.
+- The enrollment panel on a course detail page adapts to the visitor: signed-out visitors see **Sign in to enroll** and a link to create an account, signed-in learners see the enrollment button, and enrolled learners see their enrolled state plus a **Start learning** button when the course has published lessons.
+- When a course has published lessons, its detail page lists them as a numbered curriculum with summaries and lengths. Lesson titles are plain text until the learner enrolls, and draft lessons are never shown.
 - The shared layout lives in `templates/base.html` with a skip link, sticky desktop header, mobile-friendly navigation, flash messages, and footer trademark notice. The header shows **Sign in** / **Create account** to visitors and **My Courses** / **Sign out** to signed-in learners.
 
 Design system:
 
 - Fonts are self-hosted from `static/fonts/`: **Bricolage Grotesque** for display type and **Manrope** for body copy, both under the SIL Open Font License (license files are stored beside the font files).
-- CSS is organized as `static/css/base.css` (tokens, reset, layout, header, footer, buttons, flash messages), `static/css/courses.css` (cards, covers, catalog, detail pages), `static/css/home.css` (homepage sections and the animated viewport illustration), `static/css/accounts.css` (sign-in and registration pages and form fields), and `static/css/learning.css` (My Courses).
+- CSS is organized as `static/css/base.css` (tokens, reset, layout, header, footer, buttons, flash messages), `static/css/courses.css` (cards, covers, catalog, detail pages, course curriculum), `static/css/home.css` (homepage sections and the animated viewport illustration), `static/css/accounts.css` (sign-in and registration pages and form fields), and `static/css/learning.css` (My Courses, the lesson player, and lesson navigation).
 - Motion respects `prefers-reduced-motion`, and the layout is checked for horizontal overflow from 320 px upward.
 
 ### Accounts and Enrollment
@@ -155,6 +161,23 @@ Behavior worth knowing:
 - Enrollment and **My Courses** require a signed-in account; signed-out visitors are sent to the sign-in page and returned to where they were headed afterward. Only local `next` URLs are honored, so the redirect cannot be pointed at another site.
 - Enrollments can be reviewed and removed in the Django admin under **Enrollments**.
 
+### Protected Lessons
+
+Published lessons can be watched only by signed-in learners who are enrolled in the lesson's course. The **Start learning** button on an enrolled course page opens the first lesson; every lesson page links to the next and previous lessons and lists the rest of the course in a sidebar.
+
+| URL | Page |
+| --- | --- |
+| `/learning/courses/<course-slug>/lessons/<lesson-slug>/` | Lesson player: the video, lesson notes, previous/next navigation, and the course lesson list |
+| `/learning/courses/<course-slug>/lessons/<lesson-slug>/stream/?token=...` | Streams the lesson video after checks (not a public file URL) |
+
+How playback is protected:
+
+- **Private storage.** Videos are written to `private_media/` (configured by `PRIVATE_MEDIA_ROOT`), outside the public `media/` folder. There is no URL that maps directly to a video file. The folder is created on first upload and listed in `.gitignore`.
+- **Signed, short-lived playback links.** Each lesson page generates a timestamped token tied to the signed-in learner and that lesson (`learning/streaming.py`). Links expire after `LESSON_STREAM_TOKEN_MAX_AGE` (6 hours by default) and are rejected if they are altered or used by another account or for another lesson.
+- **Checks on every request.** The stream endpoint re-checks that the learner is signed in, that the token matches the account and lesson, that the course and lesson are published, and that an enrollment exists. Failures return a plain 403 response without redirecting; unknown or draft lessons return 404.
+- **Streaming without a download link.** The endpoint supports single byte-range requests so the browser can start playback quickly and seek within the video. Responses are marked `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, and `Content-Disposition: inline` with a neutral filename. The player hides the download and remote-playback controls and blocks the right-click menu.
+- **Practical limit.** These measures stop casual link sharing and obvious downloading. No browser-based playback system is DRM-proof: anything a browser can play can still be captured by a determined user with screen recording or developer tools. Stronger protection needs a commercial DRM service, which is outside the scope of this local project.
+
 ### Project Structure
 
 ```text
@@ -162,21 +185,21 @@ config/      Django project settings and root URL configuration
 core/        Homepage, shared context processor, and health-check endpoint
 accounts/    Custom user model, registration/sign-in/sign-out views, forms, templates, and tests
 courses/     Instructor/course models, admin, public views, template tags, templates, and tests
-learning/    Enrollment model and learner views (protected lesson delivery arrives in Phase 5)
+learning/    Enrollment and Lesson models, private lesson storage, signed streaming, admin, views, templates, and tests
 templates/   Shared base layout and custom 404 page
 static/      Base/page CSS, self-hosted fonts and licenses, and favicon
 ```
 
 ## Roadmap
 
-- [x] **Phase 0 — Planning:** Capture requirements, roadmap, and repository setup
-- [x] **Phase 1 — Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
-- [x] **Phase 2 — Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
-- [x] **Phase 3 — Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
-- [x] **Phase 4 — Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
-- [ ] **Phase 5 — Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
-- [ ] **Phase 6 — Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
-- [ ] **Phase 7 — QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
+- [x] **Phase 0 - Planning:** Capture requirements, roadmap, and repository setup
+- [x] **Phase 1 - Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
+- [x] **Phase 2 - Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
+- [x] **Phase 3 - Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
+- [x] **Phase 4 - Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
+- [x] **Phase 5 - Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
+- [ ] **Phase 6 - Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
+- [ ] **Phase 7 - QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
 
 ## Local Development Target
 
