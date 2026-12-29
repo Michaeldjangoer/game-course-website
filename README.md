@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Phase 3 (Public Website) is complete. The public site is live locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages, and a custom 404 page. Course and instructor management is available in the Django admin; accounts, enrollment, and protected lessons are next.
+> **Status:** Phase 4 (Accounts and Enrollment) is complete. The public site is live locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages, and a custom 404 page. Learners can register, sign in, enroll in published courses, and manage them from **My Courses**. Protected video lessons arrive in Phase 5.
 
 ## Goal
 
@@ -126,23 +126,43 @@ Behavior worth knowing:
 
 - Only courses with status **Published** appear on the homepage, catalog, detail pages, and related-course lists. Draft courses return a 404 on their detail URL.
 - Courses without an uploaded cover image use a branded inline SVG fallback cover instead of a broken image.
-- The enrollment button on course detail pages is intentionally disabled and labeled "Enrollment opens soon" until accounts and enrollment arrive in Phase 4. There are no placeholder login or sign-up links.
-- The shared layout lives in `templates/base.html` with a skip link, sticky desktop header, mobile-friendly navigation, and footer trademark notice.
+- The enrollment panel on a course detail page adapts to the visitor: signed-out visitors see **Sign in to enroll** and a link to create an account, signed-in learners see the enrollment button, and enrolled learners see their enrolled state and a link to **My Courses**.
+- The shared layout lives in `templates/base.html` with a skip link, sticky desktop header, mobile-friendly navigation, flash messages, and footer trademark notice. The header shows **Sign in** / **Create account** to visitors and **My Courses** / **Sign out** to signed-in learners.
 
 Design system:
 
 - Fonts are self-hosted from `static/fonts/`: **Bricolage Grotesque** for display type and **Manrope** for body copy, both under the SIL Open Font License (license files are stored beside the font files).
-- CSS is organized as `static/css/base.css` (tokens, reset, layout, header, footer, buttons), `static/css/courses.css` (cards, covers, catalog, detail pages), and `static/css/home.css` (homepage sections and the animated viewport illustration).
+- CSS is organized as `static/css/base.css` (tokens, reset, layout, header, footer, buttons, flash messages), `static/css/courses.css` (cards, covers, catalog, detail pages), `static/css/home.css` (homepage sections and the animated viewport illustration), `static/css/accounts.css` (sign-in and registration pages and form fields), and `static/css/learning.css` (My Courses).
 - Motion respects `prefers-reduced-motion`, and the layout is checked for horizontal overflow from 320 px upward.
+
+### Accounts and Enrollment
+
+Enrollment is purchase-free: a learner creates an account, opens a published course, and enrolls with one click.
+
+| URL | Page |
+| --- | --- |
+| `/accounts/register/` | Create an account with username, email, and password; signs the learner in automatically |
+| `/accounts/login/` | Sign in with username and password; returns to the course page when the learner arrived from one |
+| `/accounts/logout/` | Sign out (POST only, triggered by the header **Sign out** button) |
+| `/learning/my-courses/` | **My Courses**: the signed-in learner's enrolled, still-published courses, with an empty state when there are none |
+| `/learning/enroll/<course-slug>/` | Enroll the signed-in learner in a published course (POST only, one-click from the course page) |
+
+Behavior worth knowing:
+
+- Email addresses are stored lowercase and must be unique regardless of case; usernames are unique regardless of case through Django's built-in form validation.
+- Enrollment is idempotent: submitting the enroll form again keeps a single enrollment and shows an "already enrolled" message instead of creating a duplicate.
+- Draft courses cannot be enrolled in (the enroll endpoint returns 404), and courses moved back to draft disappear from **My Courses** while keeping their enrollment record.
+- Enrollment and **My Courses** require a signed-in account; signed-out visitors are sent to the sign-in page and returned to where they were headed afterward. Only local `next` URLs are honored, so the redirect cannot be pointed at another site.
+- Enrollments can be reviewed and removed in the Django admin under **Enrollments**.
 
 ### Project Structure
 
 ```text
 config/      Django project settings and root URL configuration
 core/        Homepage, shared context processor, and health-check endpoint
-accounts/    Custom user model and authentication (expanded in Phase 4)
+accounts/    Custom user model, registration/sign-in/sign-out views, forms, templates, and tests
 courses/     Instructor/course models, admin, public views, template tags, templates, and tests
-learning/    Enrollment and protected lesson delivery (implemented in Phases 4-5)
+learning/    Enrollment model and learner views (protected lesson delivery arrives in Phase 5)
 templates/   Shared base layout and custom 404 page
 static/      Base/page CSS, self-hosted fonts and licenses, and favicon
 ```
@@ -153,7 +173,7 @@ static/      Base/page CSS, self-hosted fonts and licenses, and favicon
 - [x] **Phase 1 — Foundation:** Initialize the Django project, modular app structure, settings, `requirements.txt`, `.gitignore`, and base test setup
 - [x] **Phase 2 — Course Catalog:** Implement course models, cover images, instructor info, draft/published states, migrations, admin configuration, and model tests
 - [x] **Phase 3 — Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
-- [ ] **Phase 4 — Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
+- [x] **Phase 4 — Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
 - [ ] **Phase 5 — Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
 - [ ] **Phase 6 — Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
 - [ ] **Phase 7 — QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
