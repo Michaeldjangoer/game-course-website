@@ -1,6 +1,11 @@
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+
+from courses.models import Course, Instructor
+from learning.models import Enrollment
 
 User = get_user_model()
 
@@ -295,3 +300,66 @@ class HeaderAccountStateTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse("accounts:login")))
         self.assertIn("next=", response.url)
+
+
+class UserAdminTests(TestCase):
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser(
+            username="siteadmin",
+            email="admin@example.com",
+            password=STRONG_PASSWORD,
+        )
+        self.client.force_login(self.admin_user)
+        self.learner = User.objects.create_user(
+            username="learner",
+            email="learner@example.com",
+            password=STRONG_PASSWORD,
+        )
+        self.other_learner = User.objects.create_user(
+            username="otherlearner",
+            email="other@example.com",
+            password=STRONG_PASSWORD,
+        )
+        instructor = Instructor.objects.create(name="Alex Morgan", role="Mentor")
+        self.course = Course.objects.create(
+            title="Unreal Engine 5 Fundamentals",
+            instructor=instructor,
+            short_description="Learn the core workflow.",
+            description="Full description.",
+            price=Decimal("49.00"),
+            status=Course.Status.PUBLISHED,
+        )
+        Enrollment.objects.create(user=self.learner, course=self.course)
+
+    def test_user_changelist_shows_enrollment_count_for_each_user(self):
+        response = self.client.get(reverse("admin:accounts_user_changelist"))
+        filter_url = (
+            reverse("admin:learning_enrollment_changelist")
+            + f"?user__id__exact={self.learner.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enrollments")
+        self.assertContains(response, f'href="{filter_url}">1</a>')
+
+    def test_enrollment_count_link_opens_the_filtered_enrollment_list(self):
+        filter_url = (
+            reverse("admin:learning_enrollment_changelist")
+            + f"?user__id__exact={self.learner.pk}"
+        )
+
+        response = self.client.get(filter_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "learner")
+        self.assertContains(response, self.course.title)
+        self.assertNotContains(response, "otherlearner")
+
+    def test_user_change_page_still_opens(self):
+        response = self.client.get(
+            reverse("admin:accounts_user_change", args=[self.learner.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "learner")
+        self.assertContains(response, "learner@example.com")

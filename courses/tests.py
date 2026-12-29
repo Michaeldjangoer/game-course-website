@@ -12,6 +12,8 @@ from django.test import TestCase
 from django.urls import reverse
 from PIL import Image
 
+from learning.models import Lesson
+
 from .models import Course, Instructor
 from .templatetags.course_tags import price_display
 
@@ -250,6 +252,122 @@ class CourseAdminTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.instructor.name)
+
+    def add_lesson(self, title, is_published=True, position=1):
+        return Lesson.objects.create(
+            course=self.course,
+            title=title,
+            position=position,
+            is_published=is_published,
+            video_file="lessons/qa/clip.mp4",
+        )
+
+    def test_admin_is_branded_for_levelcraft(self):
+        index = self.client.get(reverse("admin:index"))
+        changelist = self.client.get(reverse("admin:courses_course_changelist"))
+
+        self.assertContains(index, "Levelcraft administration")
+        self.assertContains(index, "Courses, lessons, and learners")
+        self.assertContains(index, 'href="/static/img/favicon.svg"')
+        self.assertContains(changelist, "Levelcraft administration")
+        self.assertContains(changelist, "<title>Select course to change | Levelcraft admin</title>", html=True)
+
+    def test_course_changelist_offers_to_add_a_first_lesson(self):
+        response = self.client.get(reverse("admin:courses_course_changelist"))
+        add_url = reverse("admin:learning_lesson_add") + f"?course={self.course.pk}"
+
+        self.assertContains(response, "Add first lesson")
+        self.assertContains(response, f'href="{add_url}"')
+
+    def test_course_changelist_shows_published_lesson_counts(self):
+        self.add_lesson("First Steps", True, 1)
+        self.add_lesson("Bonus Draft", False, 2)
+
+        response = self.client.get(reverse("admin:courses_course_changelist"))
+        list_url = (
+            reverse("admin:learning_lesson_changelist")
+            + f"?course__id__exact={self.course.pk}"
+        )
+
+        self.assertContains(response, "1 of 2 published")
+        self.assertContains(response, f'href="{list_url}"')
+
+    def test_course_change_page_shows_lessons_overview_and_links(self):
+        self.add_lesson("First Steps", True, 1)
+        self.add_lesson("Bonus Draft", False, 2)
+
+        response = self.client.get(
+            reverse("admin:courses_course_change", args=[self.course.pk])
+        )
+        list_url = (
+            reverse("admin:learning_lesson_changelist")
+            + f"?course__id__exact={self.course.pk}"
+        )
+        add_url = reverse("admin:learning_lesson_add") + f"?course={self.course.pk}"
+
+        self.assertContains(response, "2 lessons, 1 published.")
+        self.assertContains(response, f'href="{list_url}"')
+        self.assertContains(response, f'href="{add_url}"')
+
+    def test_course_change_page_reports_no_lessons_yet(self):
+        response = self.client.get(
+            reverse("admin:courses_course_change", args=[self.course.pk])
+        )
+
+        self.assertContains(response, "No lessons yet.")
+        self.assertContains(response, "Manage lessons")
+
+    def test_course_add_page_explains_saving_before_adding_lessons(self):
+        response = self.client.get(reverse("admin:courses_course_add"))
+
+        self.assertContains(response, "Save the course first")
+        self.assertNotContains(response, "Manage lessons")
+
+    def test_lessons_link_filters_the_lesson_changelist_to_the_course(self):
+        self.add_lesson("First Steps", True, 1)
+        other_course = Course.objects.create(
+            title="Lighting and Atmosphere",
+            instructor=self.instructor,
+            short_description="Light a scene.",
+            description="Full description.",
+            price=Decimal("19.00"),
+        )
+        Lesson.objects.create(
+            course=other_course,
+            title="Other Course Lesson",
+            video_file="lessons/qa/other.mp4",
+        )
+
+        response = self.client.get(
+            reverse("admin:learning_lesson_changelist"),
+            {"course__id__exact": self.course.pk},
+        )
+
+        self.assertContains(response, "First Steps")
+        self.assertNotContains(response, "Other Course Lesson")
+
+    def test_instructor_changelist_links_to_their_courses(self):
+        response = self.client.get(reverse("admin:courses_instructor_changelist"))
+        filter_url = (
+            reverse("admin:courses_course_changelist")
+            + f"?instructor__id__exact={self.instructor.pk}"
+        )
+
+        self.assertContains(response, f'href="{filter_url}"')
+        self.assertContains(response, "1 course</a>")
+
+    def test_instructor_changelist_uses_plural_for_several_courses(self):
+        Course.objects.create(
+            title="Lighting and Atmosphere",
+            instructor=self.instructor,
+            short_description="Light a scene.",
+            description="Full description.",
+            price=Decimal("19.00"),
+        )
+
+        response = self.client.get(reverse("admin:courses_instructor_changelist"))
+
+        self.assertContains(response, "2 courses</a>")
 
     def test_course_changelist_requires_login(self):
         self.client.logout()

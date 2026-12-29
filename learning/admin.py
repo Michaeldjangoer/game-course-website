@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.db.models import FileField, Max
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
@@ -8,9 +9,15 @@ from .templatetags.learning_tags import duration_display
 from .widgets import PrivateVideoInput
 
 
+def _linked_course(course):
+    url = reverse("admin:courses_course_change", args=[course.pk])
+    return format_html('<a href="{}">{}</a>', url, course)
+
+
 @admin.register(Enrollment)
 class EnrollmentAdmin(admin.ModelAdmin):
-    list_display = ("user", "course", "enrolled_at")
+    list_display = ("user", "course_admin_link", "enrolled_at")
+    list_display_links = ("user",)
     list_filter = ("course", "enrolled_at")
     search_fields = (
         "user__username",
@@ -25,10 +32,21 @@ class EnrollmentAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("user", "course")
 
+    @admin.display(description="Course", ordering="course__title")
+    def course_admin_link(self, obj):
+        return _linked_course(obj.course)
+
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
-    list_display = ("title", "course", "position", "length", "is_published", "updated_at")
+    list_display = (
+        "title",
+        "course_admin_link",
+        "position",
+        "length",
+        "is_published",
+        "updated_at",
+    )
     list_display_links = ("title",)
     list_editable = ("position", "is_published")
     list_filter = ("is_published", "course")
@@ -80,6 +98,10 @@ class LessonAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("course")
+
+    @admin.display(description="Course", ordering="course__title")
+    def course_admin_link(self, obj):
+        return _linked_course(obj.course)
 
     def get_changeform_initial_data(self, request):
         """Suggest the next position when a lesson is added from a course."""

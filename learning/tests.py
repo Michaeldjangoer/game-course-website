@@ -1294,6 +1294,37 @@ class LessonAdminTests(LessonViewTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("admin:login"), response.url)
 
+    def test_lesson_changelist_links_course_to_course_admin(self):
+        response = self.client.get(reverse("admin:learning_lesson_changelist"))
+        course_url = reverse("admin:courses_course_change", args=[self.published.pk])
+
+        self.assertContains(
+            response,
+            f'<a href="{course_url}">{self.published.title}</a>',
+            html=True,
+        )
+
+    def test_enrollment_changelist_links_course_to_course_admin(self):
+        self.enroll(self.learner, self.published)
+
+        response = self.client.get(reverse("admin:learning_enrollment_changelist"))
+        course_url = reverse("admin:courses_course_change", args=[self.published.pk])
+
+        self.assertContains(response, f'href="{course_url}"')
+        self.assertContains(response, f">{self.published.title}</a>")
+
+    def test_enrollment_changelist_can_filter_by_learner(self):
+        self.enroll(self.learner, self.published)
+        self.enroll(self.other_learner, self.second_published)
+
+        response = self.client.get(
+            reverse("admin:learning_enrollment_changelist"),
+            {"user__id__exact": self.learner.pk},
+        )
+
+        self.assertContains(response, self.published.title)
+        self.assertNotContains(response, self.other_learner.username)
+
     def test_delete_lesson_from_admin(self):
         response = self.client.post(
             reverse("admin:learning_lesson_delete", args=[self.lesson.pk]),

@@ -152,6 +152,11 @@ PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 LESSON_STREAM_TOKEN_MAX_AGE = 60 * 60 * 6  # seconds a playback link stays valid
 LESSON_STREAM_CHUNK_SIZE = 64 * 1024  # bytes read per chunk while streaming
 
+# Demo content (`python manage.py seed_demo`): the three original lesson clips
+# are small MP4 files (about 120 KB each) stored in this folder, then copied
+# into private lesson storage by the seed command.
+DEMO_ASSET_ROOT = BASE_DIR / "demo_assets"
+
 
 # Site identity
 

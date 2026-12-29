@@ -5,6 +5,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+admin.site.site_header = f"{settings.SITE_NAME} administration"
+admin.site.site_title = f"{settings.SITE_NAME} admin"
+admin.site.index_title = "Courses, lessons, and learners"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("core.urls")),
