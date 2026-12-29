@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Phase 5 (Protected Lessons) is complete. The public site runs locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages with curricula, and a custom 404 page. Learners can register, sign in, enroll in published courses, and watch published lessons in a browser player that streams video only to enrolled accounts. Admin polish and demo content arrive in Phase 6.
+> **Status:** Phase 6 (Admin Polish and Demo Content) is complete. The public site runs locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages with curricula, and a custom 404 page. Learners can register, sign in, enroll in published courses, and watch published lessons in a browser player that streams video only to enrolled accounts. A branded Django admin covers courses, lessons, enrollments, and users, and `python manage.py seed_demo` fills a local database with original demo courses and lesson videos. QA, final verification, and handover notes arrive in Phase 7.
 
 ## Goal
 
@@ -33,6 +33,8 @@ Create a trustworthy, responsive course sales platform with a simple purchase-fr
 ### 5. Admin and Management
 - Full control through the Django admin
 - Easy management of courses, lessons, enrollments, and users
+- Admin workflow links between related instructors, courses, lessons, enrollments, and learners
+- One-command demo catalog for local exploration
 
 ### 6. Tests and Documentation
 - Basic automated tests for models, views, permissions, and enrollment access
@@ -42,7 +44,8 @@ Create a trustworthy, responsive course sales platform with a simple purchase-fr
 
 - Python
 - Django 5.x
-- Pillow for image handling
+- Pillow for image handling and procedural demo clip frames
+- Optional ffmpeg (through `imageio-ffmpeg` or a system install) only when regenerating demo clips
 - SQLite for local development
 - HTML templates with clean, responsive CSS
 - Modular Django apps
@@ -116,6 +119,38 @@ Instructors and courses are managed at `http://127.0.0.1:8000/admin/`.
    - Upload an MP4, M4V, WebM, or MOV file. MP4 (H.264) or WebM play in every current browser. Files are saved with a random name under `private_media/`, which is not served as a public URL and is ignored by git.
    - Leave **Published** unchecked while a lesson is still being prepared. The lesson list lets you edit position and published state inline, and offers **Publish selected lessons** / **Move selected lessons back to draft** actions.
 
+Admin shortcuts:
+
+- The **Courses** list shows lesson counts such as "2 of 3 published" that link to the lesson list filtered to that course. A course with no lessons shows **Add first lesson** instead.
+- A course edit page has a **Lessons** panel that summarises the lesson counts and links to **Manage lessons** and **Add a lesson**. Following **Add a lesson** preselects the course and suggests the next free position.
+- The **Lessons** and **Enrollments** lists link each course title to its course edit page.
+- The **Instructors** list links each course count to that instructor's filtered course list, and the **Users** list links each enrollment count to that learner's filtered enrollment list.
+- The admin is branded as Levelcraft and uses the site favicon.
+
+### Demo Content
+
+`python manage.py seed_demo` fills the local database with an original demo catalog so you can explore the site without building courses by hand. Run it after `python manage.py migrate`:
+
+```bash
+python manage.py seed_demo
+```
+
+It creates:
+
+- Two instructors, Maya Chen and Daniel Okafor. Existing instructor profiles with the same name are reused without overwriting their role or bio.
+- Three published courses (**Unreal Engine 5: Blockout Foundations**, **Unreal Engine 5: Lighting and Atmosphere**, and **Blueprints for Unreal Engine: Core Systems**) and one draft course (**Unreal Engine 5: Packaging and Release**), with nine published lessons and one draft lesson.
+- A demo learner account, `demo_learner` with password `Levelcraft-Demo-01`, enrolled in the three published courses. Sign in at `/accounts/login/` to open **My Courses** and play the lessons.
+
+The command is safe to run again: it refreshes the demo entries instead of creating duplicates and restores a lesson video file if it has gone missing. Use `python manage.py seed_demo --reset` to remove and recreate the demo courses, lessons, video files, and demo learner. Hand-made courses, other learners, and instructors who still have other courses are kept.
+
+The three demo lesson clips live in `demo_assets/` and are committed to the repository. They are original procedural motion graphics (not stock footage) of about 120 KB each, and the seed command copies them into private `private_media/` storage. Seeding works without ffmpeg. To regenerate or tweak the clips, install Pillow (already in `requirements.txt`) plus either `python -m pip install imageio-ffmpeg` or a system ffmpeg on your PATH, then run:
+
+```bash
+python scripts/generate_demo_video.py --force
+```
+
+Use `--only blockout` to rebuild a single clip. After regenerating clips, run `python manage.py seed_demo --reset` to recreate the demo lessons with the new videos.
+
 ### Public Website
 
 The public site uses the working brand name **Levelcraft**, configured through `SITE_NAME` and `SITE_DESCRIPTION` in `config/settings.py` and exposed to templates by `core.context_processors.site`.
@@ -185,9 +220,11 @@ config/      Django project settings and root URL configuration
 core/        Homepage, shared context processor, and health-check endpoint
 accounts/    Custom user model, registration/sign-in/sign-out views, forms, templates, and tests
 courses/     Instructor/course models, admin, public views, template tags, templates, and tests
-learning/    Enrollment and Lesson models, private lesson storage, signed streaming, admin, views, templates, and tests
-templates/   Shared base layout and custom 404 page
+learning/    Enrollment and Lesson models, private lesson storage, signed streaming, admin, demo seeding, views, templates, and tests
+templates/   Shared base layout, custom 404 page, and admin base override for branding
 static/      Base/page CSS, self-hosted fonts and licenses, and favicon
+demo_assets/ Three original demo lesson clips (about 120 KB each) copied into private storage by seed_demo
+scripts/     Demo video generator (developer tool, not loaded by the running site)
 ```
 
 ## Roadmap
@@ -198,7 +235,7 @@ static/      Base/page CSS, self-hosted fonts and licenses, and favicon
 - [x] **Phase 3 - Public Website:** Build the homepage, course listing, course detail pages, shared layout, and responsive styling
 - [x] **Phase 4 - Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
 - [x] **Phase 5 - Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
-- [ ] **Phase 6 - Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
+- [x] **Phase 6 - Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
 - [ ] **Phase 7 - QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
 
 ## Local Development Target
