@@ -337,11 +337,24 @@ class CourseCatalogViewTests(TestCase):
         response = self.client.get(self.draft.get_absolute_url())
 
         self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, "404.html")
+        self.assertNotContains(response, self.draft.title, status_code=404)
 
     def test_unknown_course_detail_returns_404(self):
         response = self.client.get(reverse("courses:detail", args=["not-a-course"]))
 
         self.assertEqual(response.status_code, 404)
+
+    def test_breadcrumb_links_back_to_course_list(self):
+        response = self.client.get(self.published.get_absolute_url())
+
+        self.assertContains(response, 'aria-label="Breadcrumb"')
+        self.assertContains(response, f'href="{reverse("courses:list")}"')
+
+    def test_catalog_marks_courses_nav_as_current(self):
+        response = self.client.get(reverse("courses:list"))
+
+        self.assertContains(response, 'class="is-active" aria-current="true">Courses</a>')
 
     def test_detail_shows_related_published_courses(self):
         related = Course.objects.create(

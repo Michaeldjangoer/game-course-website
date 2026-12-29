@@ -2,12 +2,86 @@
 <img class="course-cover" src="{{ course.cover_image.url }}" alt="Cover for {{ course.title }}" loading="{{ cover_loading|default:'lazy' }}" decoding="async" width="1280" height="720">
 {% else %}
 <div class="course-cover course-cover--fallback" aria-hidden="true">
-    <svg class="course-cover__art" viewBox="0 0 320 240" focusable="false">
-        <path d="M218 104 298 144 218 184 138 144Z" fill="#0F3E37" stroke="#6C9B8D" stroke-width="2"/>
-        <path d="M218 82 286 116 218 150 150 116Z" fill="#154A41" stroke="#7BA898" stroke-width="2"/>
-        <path d="M218 52 250 68 218 84 186 68Z" fill="#FFB38A"/>
-        <path d="M186 68 218 84 218 120 186 104Z" fill="#F07845"/>
-        <path d="M250 68 218 84 218 120 250 104Z" fill="#C6491F"/>
+    <svg class="course-cover__art" viewBox="0 0 360 240" focusable="false">
+        <!-- Floating block, guide rings -->
+        <g fill="none" stroke="#9AC7B7" stroke-opacity=".16" stroke-width="1.5">
+            <circle cx="96" cy="72" r="44"/>
+            <circle cx="96" cy="72" r="64" stroke-dasharray="4 7"/>
+        </g>
+        <path d="M104 80V130" stroke="#9AC7B7" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <ellipse cx="104" cy="131" rx="14" ry="5" fill="none" stroke="#9AC7B7" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <path d="M104 52 120 60 104 68 88 60Z" fill="#FFE0A0"/>
+        <path d="M88 60 104 68v17l-16-8Z" fill="#F2B84B"/>
+        <path d="M104 68 120 60v17l-16 8Z" fill="#C58E2C"/>
+
+        <g fill="#9AC7B7" fill-opacity=".55">
+            <path d="M330 62l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2Z"/>
+            <circle cx="60" cy="108" r="2.2"/>
+            <circle cx="342" cy="100" r="1.8"/>
+        </g>
+
+        <!-- Ground shadow -->
+        <ellipse cx="215" cy="222" rx="146" ry="15" fill="#041714" opacity=".5"/>
+
+        <!-- Base slab -->
+        <path d="M85 139 215 198 215 228 85 169Z" fill="#1A4A40"/>
+        <path d="M215 198 345 139 345 169 215 228Z" fill="#11382F"/>
+        <path d="M85 139 215 80 345 139 215 198Z" fill="#2B6A5B"/>
+        <path d="M85 139 215 80 345 139 215 198Z" fill="none" stroke="#8FC2AE" stroke-opacity=".45" stroke-width="2"/>
+        <g fill="none" stroke="#A9D7C5" stroke-opacity=".2" stroke-width="1" stroke-dasharray="3 6">
+            <path d="M128 122 302 201"/>
+            <path d="M302 122 128 201"/>
+        </g>
+
+        <!-- Path tiles -->
+        <g fill="#B7DDCC" fill-opacity=".45">
+            <path d="M122 145 136 139 148 145 134 151Z"/>
+            <path d="M142 156 156 150 168 156 154 162Z"/>
+            <path d="M162 167 176 161 188 167 174 173Z"/>
+        </g>
+
+        <!-- Grass tufts -->
+        <g fill="none" stroke="#9AD0B5" stroke-opacity=".85" stroke-width="2" stroke-linecap="round">
+            <path d="M308 146v-8M314 148v-11M320 147v-7"/>
+            <path d="M108 153v-7M114 155v-10M120 154v-6"/>
+        </g>
+
+        <!-- Raised tier -->
+        <path d="M150 135 236 174 236 186 150 147Z" fill="#276053"/>
+        <path d="M236 174 322 135 322 147 236 186Z" fill="#1C4B41"/>
+        <path d="M236 96 322 135 236 174 150 135Z" fill="#3A8271"/>
+        <path d="M150 135 236 96 322 135 236 174Z" fill="none" stroke="#9CD0BC" stroke-opacity=".5" stroke-width="1.5"/>
+
+        <!-- Pine trees -->
+        <g transform="translate(296 150) scale(0.55)">
+            <rect x="-4" y="-8" width="8" height="18" rx="1.5" fill="#5A3D2B"/>
+            <path d="M0 -84 -34 -36H34Z" fill="#4E907A"/>
+            <path d="M0 -84 -34 -36H0Z" fill="#63A58B"/>
+            <path d="M0 -62 -42 -10H42Z" fill="#407E6B"/>
+            <path d="M0 -62 -42 -10H0Z" fill="#559781"/>
+        </g>
+        <g transform="translate(268 162) scale(0.42)">
+            <rect x="-4" y="-8" width="8" height="18" rx="1.5" fill="#5A3D2B"/>
+            <path d="M0 -84 -34 -36H34Z" fill="#4E907A"/>
+            <path d="M0 -84 -34 -36H0Z" fill="#63A58B"/>
+            <path d="M0 -62 -42 -10H42Z" fill="#407E6B"/>
+            <path d="M0 -62 -42 -10H0Z" fill="#559781"/>
+        </g>
+        <g transform="translate(126 150) scale(0.46)">
+            <rect x="-4" y="-8" width="8" height="18" rx="1.5" fill="#5A3D2B"/>
+            <path d="M0 -84 -34 -36H34Z" fill="#4E907A"/>
+            <path d="M0 -84 -34 -36H0Z" fill="#63A58B"/>
+            <path d="M0 -62 -42 -10H42Z" fill="#407E6B"/>
+            <path d="M0 -62 -42 -10H0Z" fill="#559781"/>
+        </g>
+
+        <!-- Selected cube -->
+        <path d="M210 118 236 131 262 118" fill="none" stroke="#FFD3BB" stroke-opacity=".6" stroke-width="1.2"/>
+        <path d="M236 105 262 118 236 131 210 118Z" fill="#FFB38A"/>
+        <path d="M210 118 236 131 236 161 210 148Z" fill="#F07845"/>
+        <path d="M236 131 262 118 262 148 236 161Z" fill="#C6491F"/>
+        <path d="M236 103V86" fill="none" stroke="#8CC7FF" stroke-width="2"/>
+        <rect x="232" y="78" width="8" height="8" rx="2" fill="#8CC7FF"/>
     </svg>
     <span class="course-cover__brand">{{ SITE_NAME }}</span>
 </div>
