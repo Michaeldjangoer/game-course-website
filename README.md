@@ -2,7 +2,7 @@
 
 A clean, modern website for selling online game development courses, with a focus on Unreal Engine. Built from scratch with Django 5.x, designed to run locally with `python manage.py runserver`.
 
-> **Status:** Phase 6 (Admin Polish and Demo Content) is complete. The public site runs locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages with curricula, and a custom 404 page. Learners can register, sign in, enroll in published courses, and watch published lessons in a browser player that streams video only to enrolled accounts. A branded Django admin covers courses, lessons, enrollments, and users, and `python manage.py seed_demo` fills a local database with original demo courses and lesson videos. QA, final verification, and handover notes arrive in Phase 7.
+> **Status:** Phase 7 (QA and Handover) is complete. The public site runs locally under the **Levelcraft** brand with a homepage, course catalog, course detail pages with curricula, and a custom 404 page. Learners can register, sign in, enroll in published courses, and watch published lessons in a browser player that streams video only to enrolled accounts. A branded Django admin covers courses, lessons, enrollments, and users, and `python manage.py seed_demo` fills a local database with original demo courses and lesson videos. The automated suite has 233 tests, the full learner and admin journeys were checked in a real browser at desktop and mobile widths, and the setup, management, testing, and troubleshooting notes below cover handover.
 
 ## Goal
 
@@ -100,6 +100,8 @@ Create a trustworthy, responsive course sales platform with a simple purchase-fr
    ```bash
    python manage.py test
    ```
+
+   The suite runs 233 tests across models, forms, views, admin workflows, enrollment, signed streaming, demo seeding, committed demo clips, the custom 404 page, and end-to-end learner and admin journeys. See [Testing and Handover](#testing-and-handover) for the manual localhost checklist.
 
 ### Managing the Catalog
 
@@ -213,6 +215,35 @@ How playback is protected:
 - **Streaming without a download link.** The endpoint supports single byte-range requests so the browser can start playback quickly and seek within the video. Responses are marked `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, and `Content-Disposition: inline` with a neutral filename. The player hides the download and remote-playback controls and blocks the right-click menu.
 - **Practical limit.** These measures stop casual link sharing and obvious downloading. No browser-based playback system is DRM-proof: anything a browser can play can still be captured by a determined user with screen recording or developer tools. Stronger protection needs a commercial DRM service, which is outside the scope of this local project.
 
+### Testing and Handover
+
+Automated checks:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+```
+
+The test suite uses a throwaway test database and a temporary private media folder, so running it does not touch `db.sqlite3` or `private_media/`.
+
+For a manual pass, run `python manage.py migrate`, `python manage.py seed_demo`, and `python manage.py runserver`, then open `http://127.0.0.1:8000/`:
+
+1. **Public pages:** browse `/`, `/courses/`, and a published course. Confirm the draft demo course (**Unreal Engine 5: Packaging and Release**) is not listed and its detail URL shows the custom 404 page.
+2. **Learner journey:** create a new account from a course page, enroll, open the first lesson, play and seek the video, follow **Next lesson**, check **My Courses**, sign out, and sign back in. Confirm lesson URLs redirect to sign-in while signed out and draft lessons stay hidden.
+3. **Admin journey:** sign in at `/admin/`, check the branded header and the **Courses**, **Lessons**, and **Enrollments** shortcuts, then add a course and an uploaded lesson. Publish both and confirm they appear in the catalog and play for an enrolled learner.
+4. **Responsive check:** at desktop width and at 390 px and 320 px, confirm there is no horizontal page overflow or scrolling in the header navigation, and no browser console errors. The browser player was verified with the committed H.264 demo clips.
+
+Troubleshooting:
+
+- **`no such table` errors:** run `python manage.py migrate`.
+- **Empty catalog:** run `python manage.py seed_demo`, or publish a course in the admin.
+- **Demo lesson video missing:** run `python manage.py seed_demo` to restore missing demo clips. Hand-made lesson videos live in `private_media/` and are not tracked by git, so re-upload them if that folder is removed.
+- **No admin login:** create an account with `python manage.py createsuperuser`.
+- **Uploaded video will not play:** use an MP4 with H.264 video or a WebM file. Some browsers reject other codecs or containers.
+- **Demo clip regeneration reports missing ffmpeg:** install it with `python -m pip install imageio-ffmpeg` or put ffmpeg on your PATH. Seeding the demo does not need ffmpeg.
+- **Port 8000 is already in use:** run `python manage.py runserver 8001` and open `http://127.0.0.1:8001/`.
+
 ### Project Structure
 
 ```text
@@ -236,7 +267,7 @@ scripts/     Demo video generator (developer tool, not loaded by the running sit
 - [x] **Phase 4 - Accounts and Enrollment:** Add registration/login/logout, enrollment flows, and the **My Courses** page
 - [x] **Phase 5 - Protected Lessons:** Add lesson management and enrollment-protected video streaming with sensible anti-download safeguards
 - [x] **Phase 6 - Admin Polish and Demo Content:** Refine admin workflows and provide an easy way to create sample courses and lessons locally
-- [ ] **Phase 7 - QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
+- [x] **Phase 7 - QA and Handover:** Expand tests, verify the full flow on localhost, and document how to run the site and add courses/lessons
 
 ## Local Development Target
 
