@@ -18,6 +18,23 @@ class FoundationViewTests(TestCase):
 
         self.assertEqual(response.status_code, 405)
 
+    def test_unknown_page_uses_the_custom_404_template(self):
+        response = self.client.get("/this-page-does-not-exist/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, "404.html")
+        self.assertContains(response, "This page wandered off the map.", status_code=404)
+        self.assertContains(
+            response,
+            f'href="{reverse("courses:list")}"',
+            status_code=404,
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("core:home")}"',
+            status_code=404,
+        )
+
 
 class HomePageTests(TestCase):
     def setUp(self):

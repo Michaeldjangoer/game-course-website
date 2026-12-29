@@ -139,6 +139,18 @@ class DemoVideoScriptTests(SimpleTestCase):
         self.assertIn("pip install imageio-ffmpeg", str(caught.exception))
         self.assertFalse((self.output_dir / CLIP_STYLES[0].filename).exists())
 
+    def test_repository_ships_small_usable_demo_clips(self):
+        asset_root = Path(settings.DEMO_ASSET_ROOT)
+
+        for style in CLIP_STYLES:
+            with self.subTest(clip=style.filename):
+                clip = asset_root / style.filename
+                self.assertTrue(clip.is_file(), f"Missing demo clip: {clip}")
+                data = clip.read_bytes()
+                self.assertGreater(len(data), 1024)
+                self.assertLess(len(data), 1024 * 1024)
+                self.assertEqual(data[4:8], b"ftyp")
+
 
 class DemoDefinitionTests(SimpleTestCase):
     def test_course_slugs_and_titles_are_unique(self):
