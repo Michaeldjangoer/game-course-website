@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static learning_tags %}
+
+{% block title %}{{ lesson.title }} | {{ course.title }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Watch {{ lesson.title }}, part of {{ course.title }} on {{ SITE_NAME }}.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/courses.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<article class="lesson">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'learning:my_courses' %}">My Courses</a>
+            <span class="breadcrumb__sep" aria-hidden="true">/</span>
+            <a href="{{ course.get_absolute_url }}">{{ course.title }}</a>
+            <span class="breadcrumb__sep" aria-hidden="true">/</span>
+            <span aria-current="page">{{ lesson.title }}</span>
+        </nav>
+
+        <header class="lesson__header">
+            <p class="lesson__position">Lesson {{ lesson_number }} of {{ lesson_total }}</p>
+            <h1>{{ lesson.title }}</h1>
+            {% if lesson.summary %}<p class="lesson__lead">{{ lesson.summary }}</p>{% endif %}
+        </header>
+
+        <div class="lesson__layout">
+            <div class="lesson__main">
+                <div class="player">
+                    <video
+                        class="player__video"
+                        controls
+                        preload="metadata"
+                        playsinline
+                        controlslist="nodownload noremoteplayback"
+                        disablepictureinpicture
+                        oncontextmenu="return false;"
+                        aria-label="{{ lesson.title }}"
+                    >
+                        <source src="{{ stream_url }}" type="{{ video_type }}">
+                        Your browser cannot play this video. Try a current version of Chrome, Firefox, Edge, or Safari.
+                    </video>
+                </div>
+
+                {% if lesson.description %}
+                <section class="lesson-notes" aria-labelledby="lesson-notes-heading">
+                    <h2 id="lesson-notes-heading">Lesson notes</h2>
+                    <div class="prose">
+                        {{ lesson.description|linebreaks }}
+                    </div>
+                </section>
+                {% endif %}
+
+                <nav class="lesson-nav" aria-label="Lesson navigation">
+                    {% if previous_lesson %}
+                    <a class="lesson-nav__link" href="{{ previous_lesson.get_absolute_url }}">
+                        <span class="lesson-nav__hint">Previous lesson</span>
+                        <span class="lesson-nav__title">{{ previous_lesson.title }}</span>
+                    </a>
+                    {% else %}
+                    <a class="lesson-nav__link" href="{{ course.get_absolute_url }}">
+                        <span class="lesson-nav__hint">Before this</span>
+                        <span class="lesson-nav__title">Course overview</span>
+                    </a>
+                    {% endif %}
+
+                    {% if next_lesson %}
+                    <a class="lesson-nav__link lesson-nav__link--next" href="{{ next_lesson.get_absolute_url }}">
+                        <span class="lesson-nav__hint">Next lesson</span>
+                        <span class="lesson-nav__title">{{ next_lesson.title }}</span>
+                    </a>
+                    {% else %}
+                    <a class="lesson-nav__link lesson-nav__link--next" href="{{ course.get_absolute_url }}">
+                        <span class="lesson-nav__hint">Last lesson</span>
+                        <span class="lesson-nav__title">Back to course overview</span>
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <aside class="lesson__aside" aria-labelledby="lessons-heading">
+                <div class="lesson-list">
+                    <div class="lesson-list__header">
+                        <h2 id="lessons-heading">Course lessons</h2>
+                        <p>{{ course.title }}</p>
+                    </div>
+
+                    <ol class="lesson-list__items">
+                        {% for item in lessons %}
+                        <li>
+                            {% if item.pk == lesson.pk %}
+                            <a class="lesson-list__item is-current" href="{{ item.get_absolute_url }}" aria-current="page">
+                            {% else %}
+                            <a class="lesson-list__item" href="{{ item.get_absolute_url }}">
+                            {% endif %}
+                                <span class="lesson-list__number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                                <span class="lesson-list__title">{{ item.title }}</span>
+                                {% if item.duration_seconds %}<span class="lesson-list__duration">{{ item.duration_seconds|duration_display }}</span>{% endif %}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ol>
+
+                    <a class="lesson-list__course-link" href="{{ course.get_absolute_url }}">Course overview</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</article>
+{% endblock %}

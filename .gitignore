@@ -22,6 +22,7 @@ db.sqlite3-journal
 *.log
 /staticfiles/
 /media/
+/private_media/
 
 # Testing and coverage
 .pytest_cache/

@@ -5,7 +5,7 @@
     </div>
 
     <div class="course-card__body">
-        <p class="enrolled-card__status">Enrolled {{ enrollment.enrolled_at|date:"M j, Y" }}</p>
+        <p class="enrolled-card__status">Enrolled {{ enrollment.enrolled_at|date:"M j, Y" }}{% if enrollment.published_lesson_count %} &middot; {{ enrollment.published_lesson_count }} lesson{{ enrollment.published_lesson_count|pluralize }}{% endif %}</p>
         <h3 class="course-card__title">
             <a class="course-card__link" href="{{ enrollment.course.get_absolute_url }}">{{ enrollment.course.title }}</a>
         </h3>

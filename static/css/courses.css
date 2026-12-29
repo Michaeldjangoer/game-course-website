@@ -517,6 +517,138 @@
   color: var(--gold);
 }
 
+/* Curriculum */
+
+.curriculum__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.curriculum__header h2 {
+  margin-bottom: 0;
+}
+
+.curriculum__count {
+  flex-shrink: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.curriculum__list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.curriculum__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 1rem 1.15rem;
+}
+
+.curriculum__item + .curriculum__item {
+  border-top: 1px solid var(--line);
+}
+
+.curriculum__number {
+  align-self: start;
+  padding-top: 0.05rem;
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.curriculum__body {
+  min-width: 0;
+}
+
+.curriculum__title {
+  display: inline-block;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+a.curriculum__title {
+  transition: color 0.2s ease;
+}
+
+a.curriculum__title:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
+.curriculum__summary {
+  margin-top: 0.22rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.curriculum__meta {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.65rem;
+  padding-top: 0.12rem;
+  color: var(--ink-soft);
+}
+
+.curriculum__duration {
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.curriculum__icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+
+.curriculum__icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.curriculum__icon--play {
+  background: var(--forest);
+  color: #ffffff;
+}
+
+.curriculum__item--locked .curriculum__title,
+.curriculum__item--locked .curriculum__number {
+  color: var(--ink-soft);
+}
+
+.curriculum__note {
+  margin-top: 0.95rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
 /* Related courses */
 
 .related {

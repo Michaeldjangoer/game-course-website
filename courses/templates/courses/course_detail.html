@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static course_tags %}
+{% load static course_tags learning_tags %}
 
 {% block title %}{{ course.title }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ course.short_description }}{% endblock %}
@@ -38,6 +38,51 @@
                         {{ course.description|linebreaks }}
                     </div>
                 </section>
+
+                {% if lessons %}
+                <section class="course-section" aria-labelledby="curriculum-heading">
+                    <div class="curriculum__header">
+                        <h2 id="curriculum-heading">Course curriculum</h2>
+                        <p class="curriculum__count">{{ lesson_count }} lesson{{ lesson_count|pluralize }}</p>
+                    </div>
+
+                    <ol class="curriculum__list">
+                        {% for lesson in lessons %}
+                        <li class="curriculum__item{% if not is_enrolled %} curriculum__item--locked{% endif %}">
+                            <span class="curriculum__number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                            <div class="curriculum__body">
+                                {% if is_enrolled %}
+                                <a class="curriculum__title" href="{{ lesson.get_absolute_url }}">{{ lesson.title }}</a>
+                                {% else %}
+                                <span class="curriculum__title">{{ lesson.title }}</span>
+                                {% endif %}
+                                {% if lesson.summary %}<p class="curriculum__summary">{{ lesson.summary }}</p>{% endif %}
+                            </div>
+                            <div class="curriculum__meta">
+                                {% if lesson.duration_seconds %}<span class="curriculum__duration">{{ lesson.duration_seconds|duration_display }}</span>{% endif %}
+                                {% if is_enrolled %}
+                                <span class="curriculum__icon curriculum__icon--play" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" focusable="false"><path d="M5 3.2 12.4 8 5 12.8Z" fill="currentColor"/></svg>
+                                </span>
+                                <span class="visually-hidden">Ready to play</span>
+                                {% else %}
+                                <span class="curriculum__icon" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" focusable="false"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                                </span>
+                                <span class="visually-hidden">Unlocks when you enroll</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ol>
+
+                    <p class="curriculum__note">
+                        {% if is_enrolled %}Pick any lesson above to start watching.
+                        {% elif lesson_count == 1 %}Enroll to unlock this lesson and watch it in your browser.
+                        {% else %}Enroll to unlock all {{ lesson_count }} lessons and watch them in your browser.{% endif %}
+                    </p>
+                </section>
+                {% endif %}
 
                 <section class="course-section" aria-labelledby="instructor-heading">
                     <h2 id="instructor-heading">Your instructor</h2>
@@ -83,8 +128,13 @@
                         </div>
                     </dl>
 
+                    {% if first_lesson %}
+                    <a class="button button--light button--block enroll-card__button" href="{{ first_lesson.get_absolute_url }}">Start learning</a>
+                    <p class="enroll-card__note">Your lessons are ready. <a class="enroll-card__link" href="{% url 'learning:my_courses' %}">Go to My Courses</a></p>
+                    {% else %}
                     <a class="button button--light button--block enroll-card__button" href="{% url 'learning:my_courses' %}">Go to My Courses</a>
                     <p class="enroll-card__note">This course is saved in your library. Head to My Courses to open it whenever you like.</p>
+                    {% endif %}
                     {% else %}
                     <h2 class="enroll-card__title" id="enroll-title">Enroll in this course</h2>
                     <p class="enroll-card__price">{{ course.price|price_display }}</p>

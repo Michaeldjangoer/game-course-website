@@ -146,6 +146,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Lesson videos are private: they live outside MEDIA_ROOT and are only
+# delivered through the enrollment-checked streaming view.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+LESSON_STREAM_TOKEN_MAX_AGE = 60 * 60 * 6  # seconds a playback link stays valid
+LESSON_STREAM_CHUNK_SIZE = 64 * 1024  # bytes read per chunk while streaming
+
 
 # Site identity
 
