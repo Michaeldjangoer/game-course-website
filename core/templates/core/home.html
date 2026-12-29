@@ -1,15 +1,307 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Game Course Website</title>
-</head>
-<body>
-    <main>
-        <h1>Game Course Website</h1>
-        <p>The project foundation is up and running. Course catalog coming soon.</p>
-        <p><a href="/admin/">Open the admin</a></p>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ SITE_NAME }} | Learn Unreal Engine by building games{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/courses.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__inner">
+        <div class="hero__copy">
+            <h1 class="hero__title" id="hero-title">From empty<br>viewport to<br>finished game.</h1>
+            <p class="hero__lead">Project-based Unreal Engine courses that teach you the craft of game development, one playable milestone at a time.</p>
+            <div class="hero__actions">
+                <a class="button button--accent" href="{% url 'courses:list' %}">Browse courses</a>
+                <a class="text-link" href="#method">How courses work</a>
+            </div>
+        </div>
+
+        <div class="hero__visual">
+            <div class="viewport">
+                <div class="viewport__bar viewport__bar--top">
+                    <span class="viewport__modes">
+                        <span class="viewport__mode viewport__mode--active">Perspective</span>
+                        <span class="viewport__mode">Lit</span>
+                    </span>
+                    <span class="viewport__scene-name">Signal Tower</span>
+                    <span class="viewport__status">Level blockout</span>
+                </div>
+
+                <svg class="viewport__scene" viewBox="0 0 620 400" role="img" aria-labelledby="viewport-title viewport-desc">
+                    <title id="viewport-title">A game level inside an engine viewport</title>
+                    <desc id="viewport-desc">A stylized floating island with a signal tower, a cabin and pine trees. A floating orange cube is selected with transform controls.</desc>
+                    <defs>
+                        <pattern id="viewport-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <circle cx="2" cy="2" r="1.2" fill="#7AA39A" opacity=".3"/>
+                        </pattern>
+                        <g id="viewport-pine">
+                            <rect x="-4" y="-20" width="8" height="26" rx="2" fill="#6B4A36"/>
+                            <path d="M0 -88 -32 -34H32Z" fill="#7FB996"/>
+                            <path d="M0 -88 -32 -34H0Z" fill="#9AD0AE"/>
+                            <path d="M0 -67 -40 -8H40Z" fill="#6CAE8D"/>
+                            <path d="M0 -67 -40 -8H0Z" fill="#85C2A0"/>
+                            <path d="M0 -44 -48 22H48Z" fill="#4F9178"/>
+                            <path d="M0 -44 -48 22H0Z" fill="#60A087"/>
+                        </g>
+                    </defs>
+
+                    <rect width="620" height="400" fill="#0B2A27"/>
+                    <rect width="620" height="400" fill="url(#viewport-dots)"/>
+
+                    <g fill="none" stroke="#1B483F" stroke-width="1.5">
+                        <circle cx="92" cy="88" r="106"/>
+                        <circle cx="92" cy="88" r="82"/>
+                    </g>
+                    <circle cx="92" cy="88" r="54" fill="#F2B84B"/>
+
+                    <g fill="#2A554D">
+                        <rect x="196" y="44" width="84" height="14" rx="7"/>
+                        <rect x="222" y="30" width="48" height="14" rx="7" opacity=".8"/>
+                        <rect x="430" y="62" width="66" height="13" rx="6.5" opacity=".7"/>
+                    </g>
+
+                    <g fill="none" stroke="#7FB0A4" stroke-width="2" stroke-linecap="round" opacity=".65">
+                        <path d="M164 112q6-6 12 0M176 112q6-6 12 0"/>
+                        <path d="M530 128q5-5 10 0M540 128q5-5 10 0"/>
+                    </g>
+
+                    <!-- Distant floating islets -->
+                    <g>
+                        <path d="M42 176 82 156 122 174 84 194Z" fill="#5A9480"/>
+                        <path d="M42 176 84 194 78 220 56 210 44 190Z" fill="#1B463F"/>
+                        <path d="M84 194 122 174 118 202 96 218 78 220Z" fill="#123530"/>
+                        <use href="#viewport-pine" transform="translate(82 168) scale(0.36)"/>
+                    </g>
+                    <g>
+                        <path d="M526 200 558 184 594 198 562 216Z" fill="#5A9480"/>
+                        <path d="M526 200 562 216 558 238 538 228 528 210Z" fill="#1B463F"/>
+                        <path d="M562 216 594 198 590 222 574 234 558 238Z" fill="#123530"/>
+                        <use href="#viewport-pine" transform="translate(560 192) scale(0.32)"/>
+                    </g>
+
+                    <!-- Floating island -->
+                    <ellipse cx="310" cy="362" rx="176" ry="19" fill="#061C1A" opacity=".62"/>
+                    <path d="M128 219 310 291 310 360 236 334 164 274Z" fill="#18433D"/>
+                    <path d="M310 291 492 219 462 278 386 334 310 360Z" fill="#123631"/>
+                    <path d="M310 291 376 266 350 322 310 360Z" fill="#204F47"/>
+                    <path d="M128 204 310 276 310 291 128 219Z" fill="#5D9B86"/>
+                    <path d="M310 276 492 204 492 219 310 291Z" fill="#4A8675"/>
+                    <path d="M310 132 492 204 310 276 128 204Z" fill="#3E7B6D"/>
+                    <path d="M128 204 310 132 492 204" fill="none" stroke="#7FB7A0" stroke-width="2" opacity=".55"/>
+
+                    <!-- Path stones -->
+                    <g fill="#A8CDB9" opacity=".5">
+                        <path d="M246 230 260 224 270 229 256 235Z"/>
+                        <path d="M270 218 284 212 294 217 280 223Z"/>
+                        <path d="M292 208 306 202 316 207 302 213Z"/>
+                    </g>
+
+                    <!-- Trees -->
+                    <use href="#viewport-pine" transform="translate(455 200) scale(0.52)"/>
+                    <use href="#viewport-pine" transform="translate(421 212) scale(0.84)"/>
+                    <use href="#viewport-pine" transform="translate(378 232) scale(0.46)"/>
+
+                    <!-- Cabin -->
+                    <g>
+                        <path d="M244 162 252 158 252 184 244 188Z" fill="#B7A68B"/>
+                        <path d="M244 162 252 158 252 165 244 169Z" fill="#8F7F67"/>
+                        <path d="M188 182 224 200 224 232 188 214Z" fill="#EFE4CF"/>
+                        <path d="M224 200 260 184 260 216 224 232Z" fill="#D3C3A8"/>
+                        <path d="M200 198 210 203 210 220 200 215Z" fill="#34584C"/>
+                        <path d="M236 205 248 200 248 211 236 216Z" fill="#F2B84B"/>
+                        <path d="M180 180 224 202 222 140Z" fill="#F07845"/>
+                        <path d="M224 202 266 182 222 140Z" fill="#C6491F"/>
+                        <path d="M222 140 224 202" stroke="#FFC09E" stroke-width="2" opacity=".65"/>
+                    </g>
+
+                    <!-- Signal tower -->
+                    <g>
+                        <path d="M282 68 310 80 310 190 282 178Z" fill="#EFE4CF"/>
+                        <path d="M310 80 338 68 338 178 310 190Z" fill="#CFC0A6"/>
+                        <path d="M282 170 310 182 338 170 338 178 310 190 282 178Z" fill="#B7A78D"/>
+                        <path d="M282 104 310 116 338 104M282 138 310 150 338 138" fill="none" stroke="#B6A68D" stroke-width="2" opacity=".6"/>
+                        <path d="M292 119 299 122 299 138 292 135Z" fill="#204840"/>
+                        <path d="M320 122 327 119 327 135 320 138Z" fill="#204840"/>
+                        <path d="M310 58 348 73 310 88 272 73Z" fill="#10322D"/>
+                        <path d="M272 73 310 88 310 93 272 78Z" fill="#0A2521"/>
+                        <path d="M310 88 348 73 348 78 310 93Z" fill="#0A2521"/>
+                        <path d="M296 64 310 70 310 38 296 32Z" fill="#FFE0A0"/>
+                        <path d="M310 70 324 64 324 32 310 38Z" fill="#F2B84B"/>
+                        <path d="M310 38V70M296 50 310 56 324 50" fill="none" stroke="#12332F" stroke-width="2" opacity=".6"/>
+                        <path d="M286 32 310 10 310 42Z" fill="#F07845"/>
+                        <path d="M310 10 334 32 310 42Z" fill="#C6491F"/>
+                        <circle cx="310" cy="5" r="10" fill="#F2B84B" opacity=".16"/>
+                        <path d="M310 10V1" stroke="#FFE0A0" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="310" cy="4" r="3.5" fill="#FFE0A0"/>
+                    </g>
+
+                    <!-- Grass tufts -->
+                    <g fill="none" stroke="#9AD0B5" stroke-width="2" stroke-linecap="round" opacity=".85">
+                        <path d="M340 240v-9M346 243v-12M352 241v-8"/>
+                        <path d="M272 250v-8M278 252v-10M284 250v-7"/>
+                    </g>
+
+                    <!-- Selected floating cube with transform controls -->
+                    <g class="viewport__floating">
+                        <path d="M438 92 474 111 474 155 438 174 402 155 402 111Z" fill="none" stroke="#F6C15C" stroke-width="1.5" stroke-dasharray="5 5"/>
+                        <path d="M438 102 466 118 438 134 410 118Z" fill="#FFB38A"/>
+                        <path d="M410 118 438 134 438 166 410 150Z" fill="#F07845"/>
+                        <path d="M438 134 466 118 466 150 438 166Z" fill="#C6491F"/>
+                        <g fill="none" stroke-width="3" stroke-linecap="round">
+                            <path d="M438 134V84" stroke="#6CB4FF"/>
+                            <path d="M438 134 488 157" stroke="#FF8B84"/>
+                            <path d="M438 134 386 112" stroke="#8FE0A1"/>
+                        </g>
+                        <rect x="433" y="74" width="10" height="10" rx="2.5" fill="#6CB4FF"/>
+                        <rect x="483" y="152" width="10" height="10" rx="2.5" fill="#FF8B84"/>
+                        <rect x="381" y="107" width="10" height="10" rx="2.5" fill="#8FE0A1"/>
+                        <g font-family="Manrope, Segoe UI, sans-serif" font-size="11" font-weight="800" text-anchor="middle">
+                            <circle cx="438" cy="58" r="10" fill="#10322D"/>
+                            <text x="438" y="62" fill="#8CC7FF">Z</text>
+                            <circle cx="505" cy="166" r="10" fill="#10322D"/>
+                            <text x="505" y="170" fill="#FFA29C">X</text>
+                            <circle cx="367" cy="101" r="10" fill="#10322D"/>
+                            <text x="367" y="105" fill="#A6EDB4">Y</text>
+                        </g>
+                    </g>
+
+                    <!-- Foreground silhouettes -->
+                    <path d="M0 400V362Q74 336 152 400Z" fill="#08231F"/>
+                    <path d="M620 400V354Q538 330 458 400Z" fill="#08231F"/>
+                </svg>
+
+                <div class="viewport__bar viewport__bar--bottom" aria-hidden="true">
+                    <span class="viewport__tools">
+                        <span class="viewport__tool viewport__tool--active">
+                            <svg viewBox="0 0 16 16" focusable="false"><path d="M3 2.5 12.5 8l-4.2 1.2L6.5 13Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="viewport__tool">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 2v12M2 8h12M8 2 6.2 3.8M8 2l1.8 1.8M8 14l-1.8-1.8M8 14l1.8-1.8M2 8l1.8-1.8M2 8l1.8 1.8M14 8l-1.8-1.8M14 8l-1.8 1.8"/></svg>
+                        </span>
+                        <span class="viewport__tool">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13.2 9.2A5.4 5.4 0 1 1 10.4 3M10.4 3h3.2v3.2"/></svg>
+                        </span>
+                        <span class="viewport__tool">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="6" width="7" height="7" rx="1"/><path d="M6 3h7v7M13 3 7.5 8.5"/></svg>
+                        </span>
+                    </span>
+                    <span class="viewport__snap">Snap 10 cm</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="method" id="method" aria-labelledby="method-title">
+    <div class="container method__inner">
+        <div class="method__intro">
+            <h2 id="method-title">Built around the work, not just the theory.</h2>
+            <p>Every {{ SITE_NAME }} course is shaped like a real game project: open the engine, solve a concrete problem, then refine it until it feels right.</p>
+        </div>
+
+        <ul class="method__list">
+            <li>
+                <h3>Start in the editor</h3>
+                <p>Lessons get you working in Unreal Engine quickly, so ideas land through doing.</p>
+            </li>
+            <li>
+                <h3>Build real mechanics</h3>
+                <p>Each module adds a playable piece, from level blockouts and lighting to gameplay systems.</p>
+            </li>
+            <li>
+                <h3>Finish with a project</h3>
+                <p>You leave with a finished build and the reasoning to keep improving it on your own.</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section class="home-courses section" id="courses" aria-labelledby="home-courses-title">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <h2 id="home-courses-title">Courses</h2>
+                <p>Self-paced, project-based courses for Unreal Engine. Start with the one that fits where you are.</p>
+            </div>
+            {% if courses %}
+            <a class="text-link" href="{% url 'courses:list' %}">View all courses</a>
+            {% endif %}
+        </div>
+
+        {% if courses %}
+        <div class="course-grid">
+            {% for course in courses %}
+                {% include "courses/_course_card.html" %}
+            {% endfor %}
+        </div>
+        {% else %}
+            {% include "courses/_empty_courses.html" %}
+        {% endif %}
+    </div>
+</section>
+
+<section class="faq section" id="faq" aria-labelledby="faq-title">
+    <div class="container faq__inner">
+        <div class="faq__intro">
+            <h2 id="faq-title">Questions, answered.</h2>
+            <p>A few things worth knowing before you pick your first course.</p>
+        </div>
+
+        <div class="faq__list">
+            <details class="faq-item" open>
+                <summary>
+                    <span>Do I need Unreal Engine experience to start?</span>
+                    <span class="faq-item__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-item__body">
+                    <p>Not for beginner courses. Each course lists its level, and beginner courses start with the editor basics before moving into building. If you already know your way around, choose an intermediate or advanced course.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>Are the courses project-based?</span>
+                    <span class="faq-item__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-item__body">
+                    <p>Yes. Lessons are built around making something in the engine, so you spend your time building rather than memorizing menus.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>Can I learn at my own pace?</span>
+                    <span class="faq-item__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-item__body">
+                    <p>Yes. Courses are self-paced, so you can move through lessons when it suits you and revisit them whenever you need a refresher.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>What do I need to get started?</span>
+                    <span class="faq-item__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-item__body">
+                    <p>A computer that can run Unreal Engine 5 and a stable internet connection. Each course points you to the right engine version and tools before you begin.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+        <div>
+            <h2 id="cta-title">Ready to build something playable?</h2>
+            <p>Choose a course, open Unreal Engine, and start with your first project.</p>
+        </div>
+        <a class="button button--light" href="{% url 'courses:list' %}">Browse courses</a>
+    </div>
+</section>
+{% endblock %}
